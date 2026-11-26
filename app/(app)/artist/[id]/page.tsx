@@ -6,6 +6,7 @@ import { getAlbums, getArtist, getTracks } from "@/lib/queries";
 import { Cover } from "@/components/Cover";
 import { PlayAllButton } from "@/components/PlayButton";
 import { TrackList } from "@/components/TrackList";
+import { FollowButton } from "@/components/FollowButton";
 import { formatCount } from "@/lib/format";
 
 export async function generateMetadata({ params }: PageProps<"/artist/[id]">) {
@@ -44,8 +45,14 @@ export default async function ArtistPage({ params }: PageProps<"/artist/[id]">) 
         </div>
       </section>
 
-      <section className="flex items-center gap-3">
+      <section className="flex flex-wrap items-center gap-3">
         <PlayAllButton tracks={tracks.items} />
+        <FollowButton
+          artistId={artist.id}
+          initialFollowing={artist.isFollowing}
+          initialCount={artist.followersCount}
+          isSelf={artist.ownerId === viewer?.userId}
+        />
         <span className="text-xs text-[#888]">{artist.genres.join(" · ") || "Artist"}</span>
       </section>
 
