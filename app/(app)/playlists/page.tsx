@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { getPlaylists } from "@/lib/queries";
 import { PlaylistCard } from "@/components/PlaylistCard";
+import { CreatePlaylistForm } from "@/components/CreatePlaylistForm";
 
 export const metadata = { title: "Playlists" };
 
@@ -61,6 +62,8 @@ export default async function PlaylistsPage({
           </Link>
         </div>
       </div>
+
+      {mode === "mine" && viewer && <CreatePlaylistForm />}
 
       <nav aria-label="Sort playlists" className="flex gap-2">
         {(["updated", "name"] as const).map((option) => (
