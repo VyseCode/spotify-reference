@@ -9,6 +9,7 @@ import { Artist } from "@/models/Artist";
 export async function GET(request: Request) {
   try {
     const viewer = await getSession();
+    await connectDB();
     const { searchParams } = new URL(request.url);
     const sort = searchParams.get("sort");
     const result = await getArtists({

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -7,6 +8,7 @@ import { Cover } from "@/components/Cover";
 import { PlayAllButton } from "@/components/PlayButton";
 import { TrackList } from "@/components/TrackList";
 import { FollowButton } from "@/components/FollowButton";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { formatCount } from "@/lib/format";
 
 export async function generateMetadata({ params }: PageProps<"/artist/[id]">) {
@@ -17,43 +19,19 @@ export async function generateMetadata({ params }: PageProps<"/artist/[id]">) {
   return { title: artist.name };
 }
 
-export default async function ArtistPage({ params }: PageProps<"/artist/[id]">) {
-  const { id } = await params;
-  const viewer = await getSession();
-  await connectDB();
-  const artist = await getArtist(id, viewer?.userId ?? "");
-  if (!artist) notFound();
-
+async function ArtistCatalog({ id, viewerId }: { id: string; viewerId: string }) {
   const [albums, tracks] = await Promise.all([
     getAlbums({ artist: id, limit: 50 }),
-    getTracks({ artist: id, limit: 50, viewerId: viewer?.userId ?? "" }),
+    getTracks({ artist: id, limit: 50, viewerId }),
   ]);
 
   return (
-    <div className="space-y-8">
-      <section className="flex flex-col gap-5 rounded-xl bg-gradient-to-b from-[#2a2a2a] to-[#181818] p-5 sm:flex-row sm:items-end">
-        <Cover seed={artist.id} label={artist.name} className="h-40 w-40" rounded="rounded-xl" />
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wide text-white">Artist</p>
-          <h1 className="mt-1 break-words text-3xl font-extrabold tracking-tight sm:text-5xl">
-            {artist.name}
-          </h1>
-          <p className="mt-2 text-sm text-[#d0d0d0]">{artist.bio || "No bio available."}</p>
-          <p className="mt-2 text-xs text-[#b3b3b3]">
-            {formatCount(artist.followersCount)} followers · {artist.albumsCount} albums · {artist.tracksCount} tracks
-          </p>
-        </div>
-      </section>
-
+    <>
       <section className="flex flex-wrap items-center gap-3">
         <PlayAllButton tracks={tracks.items} />
-        <FollowButton
-          artistId={artist.id}
-          initialFollowing={artist.isFollowing}
-          initialCount={artist.followersCount}
-          isSelf={artist.ownerId === viewer?.userId}
-        />
-        <span className="text-xs text-[#888]">{artist.genres.join(" · ") || "Artist"}</span>
+        <span className="text-xs text-[#888]">
+          {tracks.items.length} tracks available
+        </span>
       </section>
 
       <section>
@@ -83,6 +61,46 @@ export default async function ArtistPage({ params }: PageProps<"/artist/[id]">) 
           </div>
         )}
       </section>
+    </>
+  );
+}
+
+export default async function ArtistPage({ params }: PageProps<"/artist/[id]">) {
+  const { id } = await params;
+  const viewer = await getSession();
+  await connectDB();
+  const artist = await getArtist(id, viewer?.userId ?? "");
+  if (!artist) notFound();
+
+  return (
+    <div className="space-y-8">
+      <section className="flex flex-col gap-5 rounded-xl bg-gradient-to-b from-[#2a2a2a] to-[#181818] p-5 sm:flex-row sm:items-end">
+        <Cover seed={artist.id} label={artist.name} className="h-40 w-40" rounded="rounded-xl" />
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-wide text-white">Artist</p>
+          <h1 className="mt-1 break-words text-3xl font-extrabold tracking-tight sm:text-5xl">
+            {artist.name}
+          </h1>
+          <p className="mt-2 text-sm text-[#d0d0d0]">{artist.bio || "No bio available."}</p>
+          <p className="mt-2 text-xs text-[#b3b3b3]">
+            {formatCount(artist.followersCount)} followers · {artist.albumsCount} albums · {artist.tracksCount} tracks
+          </p>
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-center gap-3">
+        <FollowButton
+          artistId={artist.id}
+          initialFollowing={artist.isFollowing}
+          initialCount={artist.followersCount}
+          isSelf={artist.ownerId === viewer?.userId}
+        />
+        <span className="text-xs text-[#888]">{artist.genres.join(" · ") || "Artist"}</span>
+      </section>
+
+      <Suspense fallback={<PageSkeleton label="Loading catalog" />}>
+        <ArtistCatalog id={artist.id} viewerId={viewer?.userId ?? ""} />
+      </Suspense>
     </div>
   );
 }
