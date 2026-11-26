@@ -32,6 +32,7 @@ const artistSchema = new mongoose.Schema(
   { timestamps: true },
 );
 artistSchema.index({ name: "text", bio: "text", genres: "text" });
+artistSchema.index({ name: 1 });
 artistSchema.index({ followersCount: -1, name: 1 });
 
 const albumSchema = new mongoose.Schema(
@@ -46,6 +47,8 @@ const albumSchema = new mongoose.Schema(
 );
 albumSchema.index({ artist: 1, createdAt: -1 });
 albumSchema.index({ title: "text" });
+albumSchema.index({ title: 1 });
+albumSchema.index({ releaseYear: -1 });
 albumSchema.index({ createdAt: -1 });
 
 const trackSchema = new mongoose.Schema(
@@ -63,6 +66,7 @@ const trackSchema = new mongoose.Schema(
 );
 trackSchema.index({ album: 1, trackNumber: 1 });
 trackSchema.index({ title: "text" });
+trackSchema.index({ title: 1 });
 trackSchema.index({ playCount: -1 });
 trackSchema.index({ createdAt: -1 });
 
@@ -79,6 +83,7 @@ const playlistSchema = new mongoose.Schema(
 playlistSchema.index({ owner: 1, updatedAt: -1 });
 playlistSchema.index({ isPublic: 1, updatedAt: -1 });
 playlistSchema.index({ name: "text", description: "text" });
+playlistSchema.index({ name: 1 });
 
 const followSchema = new mongoose.Schema(
   {

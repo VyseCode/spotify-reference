@@ -40,6 +40,7 @@ const trackSchema = new Schema<ITrack>(
 
 trackSchema.index({ album: 1, trackNumber: 1 });
 trackSchema.index({ title: "text" });
+trackSchema.index({ title: 1 });
 trackSchema.index({ playCount: -1 });
 trackSchema.index({ createdAt: -1 });
 

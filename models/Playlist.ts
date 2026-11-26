@@ -30,6 +30,7 @@ const playlistSchema = new Schema<IPlaylist>(
 playlistSchema.index({ owner: 1, updatedAt: -1 });
 playlistSchema.index({ isPublic: 1, updatedAt: -1 });
 playlistSchema.index({ name: "text", description: "text" });
+playlistSchema.index({ name: 1 });
 
 export const Playlist: Model<IPlaylist> =
   (models.Playlist as Model<IPlaylist>) ||

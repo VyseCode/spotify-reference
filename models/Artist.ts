@@ -32,6 +32,7 @@ const artistSchema = new Schema<IArtist>(
 );
 
 artistSchema.index({ name: "text", bio: "text", genres: "text" });
+artistSchema.index({ name: 1 });
 artistSchema.index({ followersCount: -1, name: 1 });
 
 export const Artist: Model<IArtist> =

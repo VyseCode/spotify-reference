@@ -29,6 +29,8 @@ const albumSchema = new Schema<IAlbum>(
 
 albumSchema.index({ artist: 1, createdAt: -1 });
 albumSchema.index({ title: "text" });
+albumSchema.index({ title: 1 });
+albumSchema.index({ releaseYear: -1 });
 albumSchema.index({ createdAt: -1 });
 
 export const Album: Model<IAlbum> =
