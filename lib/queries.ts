@@ -93,7 +93,7 @@ function refId(ref: unknown): string {
 }
 
 async function likedIds(viewerId: string, ids: Types.ObjectId[]) {
-  if (!viewerId || ids.length === 0) return new Set<string>();
+  if (!Types.ObjectId.isValid(viewerId) || ids.length === 0) return new Set<string>();
   const docs = await LikedTrack.find({ user: viewerId, track: { $in: ids } })
     .select("track")
     .lean();
@@ -101,7 +101,7 @@ async function likedIds(viewerId: string, ids: Types.ObjectId[]) {
 }
 
 async function followingIds(viewerId: string, ids: Types.ObjectId[]) {
-  if (!viewerId || ids.length === 0) return new Set<string>();
+  if (!Types.ObjectId.isValid(viewerId) || ids.length === 0) return new Set<string>();
   const docs = await Follow.find({ follower: viewerId, artist: { $in: ids } })
     .select("artist")
     .lean();
@@ -231,7 +231,7 @@ export async function getArtist(
   const [albumsCount, tracksCount, isFollowing] = await Promise.all([
     Album.countDocuments({ artist: oid }),
     Track.countDocuments({ artist: oid }),
-    viewerId
+    Types.ObjectId.isValid(viewerId)
       ? Follow.exists({ follower: viewerId, artist: oid }).then(Boolean)
       : Promise.resolve(false),
   ]);
@@ -401,7 +401,7 @@ export async function getPlaylists(
   const { page, limit, skip } = pageArgs(options.page, options.limit);
   const filter: Record<string, unknown> = {};
   if (options.scope === "mine") {
-    if (!options.viewerId) {
+    if (!options.viewerId || !Types.ObjectId.isValid(options.viewerId)) {
       return { items: [], page, limit, total: 0, hasMore: false };
     }
     filter.owner = options.viewerId;
@@ -456,6 +456,9 @@ export async function getFollowedArtists(
   limit = 12,
 ): Promise<PageResult<ArtistDTO>> {
   const { page: safePage, limit: safeLimit, skip } = pageArgs(page, limit);
+  if (!Types.ObjectId.isValid(viewerId)) {
+    return { items: [], page: safePage, limit: safeLimit, total: 0, hasMore: false };
+  }
   const follows = await Follow.find({ follower: viewerId })
     .select("artist")
     .sort({ createdAt: -1 })
@@ -504,6 +507,9 @@ export async function getLikedTracks(
   limit = 12,
 ): Promise<PageResult<TrackDTO>> {
   const { page: safePage, limit: safeLimit, skip } = pageArgs(page, limit);
+  if (!Types.ObjectId.isValid(viewerId)) {
+    return { items: [], page: safePage, limit: safeLimit, total: 0, hasMore: false };
+  }
   const [likes, total] = await Promise.all([
     LikedTrack.find({ user: viewerId })
       .select("track")
@@ -537,6 +543,7 @@ export async function getHistory(
   limit = 20,
 ): Promise<TrackDTO[]> {
   const safeLimit = Math.min(Math.max(limit, 1), 50);
+  if (!Types.ObjectId.isValid(viewerId)) return [];
   const history = await RecentlyPlayed.find({ user: viewerId })
     .select("track playedAt")
     .sort({ playedAt: -1 })
