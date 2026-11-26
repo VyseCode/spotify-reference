@@ -6,6 +6,7 @@ import { LikedTrack } from "@/models/LikedTrack";
 import { Playlist } from "@/models/Playlist";
 import { RecentlyPlayed } from "@/models/RecentlyPlayed";
 import { Track } from "@/models/Track";
+import "@/models/User";
 import type {
   AlbumDTO,
   ArtistDTO,
